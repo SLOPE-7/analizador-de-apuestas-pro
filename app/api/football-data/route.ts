@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
+import { exigirClave } from "../../../lib/kalServidor";
 
 const API_KEY = process.env.API_FOOTBALL_KEY!;
 const BASE_URL = "https://v3.football.api-sports.io";
 const headers = { "x-apisports-key": API_KEY };
 
 export async function POST(req: NextRequest) {
+  const bloqueo = exigirClave(req);
+  if (bloqueo) return bloqueo;
   const { localTeam } = await req.json();
+  if (typeof localTeam !== "string" || !localTeam.trim() || localTeam.length > 80) {
+    return NextResponse.json({ error: "Equipo no válido" }, { status: 400 });
+  }
 
   const teamRes = await fetch(`${BASE_URL}/teams?search=${encodeURIComponent(localTeam)}`, { headers });
   const teamData = await teamRes.json();
@@ -15,7 +21,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       local: { matches: [] },
       visitante: { matches: [] },
-      debug: { error: "Equipo no encontrado", raw: teamData }
+      debug: { error: "Equipo no encontrado" }
     });
   }
 

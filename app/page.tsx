@@ -1,5 +1,6 @@
 // @ts-nocheck
 "use client";
+import { fetchProtegido } from "../lib/kalClave";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 
 // ── RESPONSIVE HOOK ───────────────────────────────────────────────────────────
@@ -1644,7 +1645,7 @@ export default function App() {
     setBuscandoPartidos(true);
     setPartidosBusqueda(null);
     try {
-      const resp = await fetch("/api/ai-analysis", {
+      const resp = await fetchProtegido("/api/ai-analysis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1711,7 +1712,7 @@ export default function App() {
     try {
       const picksCtx = ticketPicks.map((p, i) => `Pick ${i+1}: "${p.mercado}${p.linea ? ` ${p.linea}` : ""}" (${p.tipo?.toUpperCase()}) — ${p.confianza}% — ${p.justificacion || ""}`).join("\n");
       const prompt = `Analiza este ticket y detecta contradicciones.\nPartido: ${match.local} vs ${match.visitante}\n\n${picksCtx}\n\nResponde SOLO con JSON sin backticks:\n{"status":"ok","alerts":[{"tipo":"contradiccion","picks":"Pick 1 y Pick 2","mensaje":"razón","accion":"qué hacer","severidad":"alta"}],"mejorTicket":"cuáles conservar","consejo":"consejo final"}`;
-      const resp = await fetch("/api/ai-analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: AI_MODEL, max_tokens: 800, useWebSearch: false, messages: [{ role: "user", content: prompt }] }) });
+      const resp = await fetchProtegido("/api/ai-analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: AI_MODEL, max_tokens: 800, useWebSearch: false, messages: [{ role: "user", content: prompt }] }) });
       const data = await resp.json();
       const text = (data.content || []).find(b => b.type === "text")?.text || "";
       setTicketValidation(extractJSON(text));
@@ -1726,7 +1727,7 @@ export default function App() {
     try {
       const ctx = withOdds.map(p => `${p.mercado} ${p.linea||""} — Cuota: ${p.cuotaCasa} — Confianza IA: ${p.confianza}%`).join("\n");
       const prompt = `Verifica el value de estos picks para ${match.local} vs ${match.visitante}:\n${ctx}\n\nPara cada pick calcula: prob implícita, compara con confianza IA, determina si hay value positivo o negativo. Responde en texto conciso.`;
-      const resp = await fetch("/api/ai-analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: AI_MODEL, max_tokens: 600, useWebSearch: false, messages: [{ role: "user", content: prompt }] }) });
+      const resp = await fetchProtegido("/api/ai-analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: AI_MODEL, max_tokens: 600, useWebSearch: false, messages: [{ role: "user", content: prompt }] }) });
       const data = await resp.json();
       const text = (data.content || []).find(b => b.type === "text")?.text || "";
       showToast(text.slice(0, 120) + "...", "success");
@@ -1742,7 +1743,7 @@ export default function App() {
     try {
       const ctx = filled.map(m => { const i = lineInputs[m.key]; return `${m.label}: Over ${i.overLine} @${i.overOdd} | Under ${i.underLine} @${i.underOdd}`; }).join("\n");
       const prompt = `Detecta líneas infladas para ${match.local} vs ${match.visitante}:\n${ctx}\n\nAnaliza probabilidades implícitas y detecta value. Responde SOLO con JSON sin backticks:\n{"mercados":[{"mercado":"nombre","lineaOver":"2.5","cuotaOver":"1.75","probImplicitaOver":"57%","lineaUnder":"2.5","cuotaUnder":"2.05","probImplicitaUnder":"49%","margenCasa":"6%","valueReal":"under","razon":"explicación","alerta":"alerta"}],"mejorApuesta":"descripción","advertencia":""}`;
-      const resp = await fetch("/api/ai-analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: AI_MODEL, max_tokens: 1000, useWebSearch: false, messages: [{ role: "user", content: prompt }] }) });
+      const resp = await fetchProtegido("/api/ai-analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: AI_MODEL, max_tokens: 1000, useWebSearch: false, messages: [{ role: "user", content: prompt }] }) });
       const data = await resp.json();
       const text = (data.content || []).find(b => b.type === "text")?.text || "";
       setLineAnalysis(extractJSON(text));
@@ -1790,7 +1791,7 @@ export default function App() {
       const timeoutId = setTimeout(() => ctrl.abort(), 90000); // 90s máximo
       let resp;
       try {
-        resp = await fetch("/api/ai-analysis", {
+        resp = await fetchProtegido("/api/ai-analysis", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

@@ -1,5 +1,6 @@
+import { fetchProtegido } from "../../lib/kalClave";
 export async function analyzeWithAI(payload: any) {
-  const response = await fetch('/api/ai-analysis', {
+  const response = await fetchProtegido('/api/ai-analysis', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
